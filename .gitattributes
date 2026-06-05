@@ -1,0 +1,2 @@
+julia/mvnw text eol=lf
+julia/*.cmd text eol=crlf
