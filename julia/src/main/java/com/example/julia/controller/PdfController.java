@@ -3,6 +3,7 @@ package com.example.julia.controller;
 import java.io.IOException;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -27,14 +28,15 @@ public class PdfController {
     }
     
     @PostMapping("/convert")
-    public ResponseEntity<byte[]> convertPdfToWord(@RequestParam("file") MultipartFile file) throws  IOException {
-        
-        byte[] wordContent = pdfService.convertPdfToWord(file.getInputStream());
+    public ResponseEntity<byte[]> convert(@RequestParam("file") MultipartFile file) throws IOException {
+        byte[] docxBytes = pdfService.convertPdfToWord(file.getInputStream());
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"converted.docx\"")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(wordContent);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+        headers.setContentDispositionFormData("attachment", "convertido.docx");
+        headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+        return new ResponseEntity<>(docxBytes, headers, HttpStatus.OK);
     }
 
 }
